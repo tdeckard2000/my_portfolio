@@ -1,4 +1,16 @@
-export const webDevelopmentProjects = [
+import type { CSSProperties } from "react";
+
+export type Project = {
+    title: string;
+    image: string;
+    imageAdjustments?: CSSProperties;
+    description: string;
+    links?: { name: string; url: string }[];
+    pageLink?: string;
+    asterisk?: string;
+};
+
+export const webDevelopmentProjects: Project[] = [
     {
         title: "NextCentury Submetering Systems",
         image: 'nextCentury.jpeg',
@@ -199,7 +211,7 @@ export const webDevelopmentProjects = [
     },
 ];
 
-export const electronicProjects = [
+export const electronicProjects: Project[] = [
       {
         title: 'FlagCam - Complete Mailbox Camera Solution',
         image: 'flag_cam_main.jpg',
@@ -324,7 +336,7 @@ export const electronicProjects = [
     },
 ]
 
-export const modelingProjects = [
+export const modelingProjects: Project[] = [
     {
         title: 'FlagCam Camera',
         image: 'flag_cam_camera.jpg',
@@ -364,17 +376,15 @@ export const modelingProjects = [
         ]
     },
     {
-        title: 'Articulating Display Wall',
-        image: 'meter_wall.jpeg',
-        imageAdjustments: { objectPosition: "-12px -19px", width: '283px' },
-        description: `I designed, 3D modeled, and helped build this large 16 x 11 foot product wall. The wall operates as a central product 
-        display for the office and has been an essential tool for testing new products during the production lifecycle. It features an automated 
-        airflow system, heavy articulating panels, integrated display, illuminated color-changing logo, and a patch panel for testing signal 
-        propagation distances. I researched and purchased tools and materials for the build and referenced the 3D model for precise measurements 
-        during construction. • Sketchup`,
+        title: 'Animatronic Dinosaur',
+        image: 'dino_tail.gif',
+        imageAdjustments: { objectPosition: "0px 0px", width: '285px' },
+        description: `Being a big fan of Stan Winston studios' work, I have had a long time interest in animatronics. 
+        This is my first attempt at an animatronic Compy dinosaur. The design uses a cable driven system popularized by Richard Landon. The flexible skin was 3D printed using TPU on a stock Ender 3 Pro. • OnShape`,
         links: [
-            {name: 'More Images', url: 'https://photos.app.goo.gl/LEHdTCXZhBEfC8Xb6'},
-            {name: 'View Assembled Model', url: 'https://app.sketchup.com/share/tc/northAmerica/0J36uBVCO6I?stoken=UGQn4AU38ZMWFg59rI_E6y574e8ZdbrDcHabGEcLKhXEdvd73HngrruQe9N6mPVJ&source=web'},
+            {name: 'More Images', url: 'https://photos.app.goo.gl/6fRnX9FFVf4ua7B8A'},
+            {name: 'View Assembled Model', url: 'https://cad.onshape.com/documents/756eb34697a8926a1aceca8f/w/3900260f14349326b5bdd855/e/5020d39ec5eeccbf33ab53ea?renderMode=0&uiState=63f6fcdb1734342db4cffd48'},
+            {name: 'View Articulating Legs', url: 'https://cad.onshape.com/documents/756eb34697a8926a1aceca8f/w/3900260f14349326b5bdd855/e/9c724dba115c5a749381616d?renderMode=0&uiState=63f6fcf71734342db4cffd4f'},
         ]
     },
     {
@@ -411,15 +421,17 @@ export const modelingProjects = [
         used this model to create a clay impression and mold a silicon model. Fun times.`,
     },
     {
-        title: 'Animatronic Dinosaur',
-        image: 'dino_tail.gif',
-        imageAdjustments: { objectPosition: "0px 0px", width: '285px' },
-        description: `Being a big fan of Stan Winston studios' work, I have had a long time interest in animatronics. 
-        This is my first attempt at an animatronic Compy dinosaur. The design uses a cable driven system popularized by Richard Landon. The flexible skin was 3D printed using TPU on a stock Ender 3 Pro. • OnShape`,
+        title: 'Articulating Display Wall',
+        image: 'meter_wall.jpeg',
+        imageAdjustments: { objectPosition: "-12px -19px", width: '283px' },
+        description: `I designed, 3D modeled, and helped build this large 16 x 11 foot product wall. The wall operates as a central product 
+        display for the office and has been an essential tool for testing new products during the production lifecycle. It features an automated 
+        airflow system, heavy articulating panels, integrated display, illuminated color-changing logo, and a patch panel for testing signal 
+        propagation distances. I researched and purchased tools and materials for the build and referenced the 3D model for precise measurements 
+        during construction. • Sketchup`,
         links: [
-            {name: 'More Images', url: 'https://photos.app.goo.gl/6fRnX9FFVf4ua7B8A'},
-            {name: 'View Assembled Model', url: 'https://cad.onshape.com/documents/756eb34697a8926a1aceca8f/w/3900260f14349326b5bdd855/e/5020d39ec5eeccbf33ab53ea?renderMode=0&uiState=63f6fcdb1734342db4cffd48'},
-            {name: 'View Articulating Legs', url: 'https://cad.onshape.com/documents/756eb34697a8926a1aceca8f/w/3900260f14349326b5bdd855/e/9c724dba115c5a749381616d?renderMode=0&uiState=63f6fcf71734342db4cffd4f'},
+            {name: 'More Images', url: 'https://photos.app.goo.gl/LEHdTCXZhBEfC8Xb6'},
+            {name: 'View Assembled Model', url: 'https://app.sketchup.com/share/tc/northAmerica/0J36uBVCO6I?stoken=UGQn4AU38ZMWFg59rI_E6y574e8ZdbrDcHabGEcLKhXEdvd73HngrruQe9N6mPVJ&source=web'},
         ]
     },
     // {
@@ -509,7 +521,7 @@ export const modelingProjects = [
     },
 ]
 
-export const videoProjects = [
+export const videoProjects: Project[] = [
     {
         title: 'Interesting Ted Videography LLC',
         image: 'newspaper.jpeg',

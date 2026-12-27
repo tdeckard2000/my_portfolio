@@ -284,6 +284,7 @@ export default function Home() {
                       <div className={styles.blockFront}>
                         <div className={styles.blockImageContainer}>
                           <img className={styles.blockImage} style={project.imageAdjustments} loading="lazy" src={project.image} alt="" />
+                          {project.asterisk && <div className={styles.blockAsterisk}>{project.asterisk}</div>}
                         </div>
                         <div className={styles.blockRightColumn}>
                           <div style={{ fontSize: '20px', margin: '20px 0' }}>{project.title}</div>
@@ -318,6 +319,7 @@ export default function Home() {
                     <div className={styles.blockFront}>
                       <div className={styles.blockImageContainer}>
                         <img className={styles.blockImage} style={project.imageAdjustments} loading="lazy" src={project.image} alt="" />
+                        {project.asterisk && <div className={styles.blockAsterisk}>{project.asterisk}</div>}
                       </div>
                       <div className={styles.blockRightColumn}>
                         <div style={{ fontSize: '20px', margin: '20px 0' }}>{project.title}</div>
@@ -352,6 +354,7 @@ export default function Home() {
                     <div className={styles.blockFront}>
                       <div className={styles.blockImageContainer}>
                         <img className={styles.blockImage} style={project.imageAdjustments} loading="lazy" src={project.image} alt="" />
+                        {project.asterisk && <div className={styles.blockAsterisk}>{project.asterisk}</div>}
                       </div>
                       <div className={styles.blockRightColumn}>
                         <div style={{ fontSize: '20px', margin: '20px 0' }}>{project.title}</div>
@@ -386,6 +389,7 @@ export default function Home() {
                     <div className={styles.blockFront}>
                       <div className={styles.blockImageContainer}>
                         <img className={styles.blockImage} style={project.imageAdjustments} loading="lazy" src={project.image} alt="" />
+                        {project.asterisk && <div className={styles.blockAsterisk}>{project.asterisk}</div>}
                       </div>
                       <div className={styles.blockRightColumn}>
                         <div style={{ fontSize: '20px', margin: '20px 0' }}>{project.title}</div>
