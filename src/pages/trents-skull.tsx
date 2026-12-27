@@ -18,9 +18,9 @@ type Viewer = {
 
 // Heights run from 0 to 100, and the brain never passes the cap or the base, so any part can be shown again in place.
 const CLOSED: Heights = { cap: 0, brain: 0 };
-const AJAR: Heights = { cap: 40, brain: 13.76 };
+const AJAR: Heights = { cap: 20, brain: 6.88 };
 const BRAIN_SHARE = 0.344;
-const OPENING_SECONDS = 1.5;
+const OPENING_SECONDS = 0.75;
 const MM_PER_STEP = 0.9;
 const VIEWS = {
   both: { elevation: -0.46, turn: -0.35, distance: 470 },
@@ -369,7 +369,7 @@ function createViewer(
     const brainY = heights.brain * MM_PER_STEP;
     const view = currentView();
     // The view stays still while the skull opens slightly, then follows the cap up.
-    if (view === "both") return (Math.max(0, heights.cap - AJAR.cap) * MM_PER_STEP * 5) / 6;
+    if (view === "both") return (Math.max(0, heights.cap - AJAR.cap) / (100 - AJAR.cap)) * 45;
     if (view === "brain") return brainY + 2;
     if (view === "cap") return brain?.visible ? (capY + brainY) / 2 + 8 : capY + 26;
     return brain?.visible ? brainY / 2 - 5 : -49;
