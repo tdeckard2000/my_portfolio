@@ -18,7 +18,9 @@ type Viewer = {
 
 // Heights run from 0 to 100, and the brain never passes the cap or the base, so any part can be shown again in place.
 const CLOSED: Heights = { cap: 0, brain: 0 };
-const OPEN: Heights = { cap: 100, brain: 34.4 };
+const AJAR: Heights = { cap: 40, brain: 13.76 };
+const BRAIN_SHARE = 0.344;
+const OPENING_SECONDS = 1.5;
 const MM_PER_STEP = 0.9;
 const VIEWS = {
   both: { elevation: -0.46, turn: -0.35, distance: 470 },
@@ -45,7 +47,7 @@ function moveSlider(shown: Shown, heights: Heights, amount: number): Heights {
     const cap = Math.max(heights.cap, amount);
     return { cap, brain: cap - amount };
   }
-  return { cap: amount, brain: (amount * OPEN.brain) / OPEN.cap };
+  return { cap: amount, brain: amount * BRAIN_SHARE };
 }
 
 // three.js r128, pinned by hash so a changed file is refused. Order matters.
@@ -308,7 +310,12 @@ function createEggs(THREE: any, scene: any) {
   };
 }
 
-function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: ArrayBuffer): Viewer {
+function createViewer(
+  holder: HTMLElement,
+  capData: ArrayBuffer,
+  baseData: ArrayBuffer,
+  onOpening: (heights: Heights) => void
+): Viewer {
   const THREE = (window as any).THREE;
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   const canvas: HTMLCanvasElement = renderer.domElement;
@@ -351,6 +358,7 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
   let disposed = false;
 
   let heights = CLOSED;
+  let openingSeconds: number | null = null;
 
   const currentView = () => {
     if (cap.visible === base.visible) return cap.visible || !brain?.visible ? "both" : "brain";
@@ -360,7 +368,8 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
     const capY = heights.cap * MM_PER_STEP;
     const brainY = heights.brain * MM_PER_STEP;
     const view = currentView();
-    if (view === "both") return capY / 2;
+    // The view stays still while the skull opens slightly, then follows the cap up.
+    if (view === "both") return (Math.max(0, heights.cap - AJAR.cap) * MM_PER_STEP * 5) / 6;
     if (view === "brain") return brainY + 2;
     if (view === "cap") return brain?.visible ? (capY + brainY) / 2 + 8 : capY + 26;
     return brain?.visible ? brainY / 2 - 5 : -49;
@@ -460,14 +469,25 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
 
   let lastFrame = 0;
   renderer.setAnimationLoop((time: number) => {
-    eggs.update(lastFrame ? (time - lastFrame) / 1000 : 0);
+    const elapsed = lastFrame ? (time - lastFrame) / 1000 : 0;
     lastFrame = time;
+    eggs.update(elapsed);
+    if (openingSeconds !== null) {
+      // Loading the brain can hold up a frame, which must not make the cap jump.
+      openingSeconds += Math.min(elapsed, 0.1);
+      const progress = Math.min(1, openingSeconds / OPENING_SECONDS);
+      const eased = progress * progress * (3 - 2 * progress);
+      place({ cap: AJAR.cap * eased, brain: AJAR.brain * eased });
+      onOpening(heights);
+      if (progress === 1) openingSeconds = null;
+    }
     controls.update();
     renderer.render(scene, camera);
   });
 
   return {
     show: async (part, on) => {
+      openingSeconds = null;
       if (part === "brain" && on && !brain) {
         const data = await loadModel("brain");
         if (disposed) return;
@@ -478,8 +498,10 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
       }
       const mesh = part === "cap" ? cap : part === "base" ? base : brain;
       if (mesh) mesh.visible = on;
+      // A closed skull would hide the brain.
+      if (part === "brain" && on && cap.visible && base.visible && heights.cap === 0) openingSeconds = 0;
     },
-    place,
+    place: (next) => { openingSeconds = null; place(next); },
     spin: (on) => { controls.autoRotate = on; },
     reset,
     dispose: () => {
@@ -518,7 +540,7 @@ export default function TrentsSkull() {
     Promise.all([loadModel("cap", abort.signal), loadModel("base", abort.signal), loadLibraries()])
       .then(([capData, baseData]) => {
         if (abort.signal.aborted || !holderRef.current) return;
-        viewerRef.current = createViewer(holderRef.current, capData, baseData);
+        viewerRef.current = createViewer(holderRef.current, capData, baseData, setHeights);
         setStatus("ready");
       })
       .catch((error) => {
@@ -559,8 +581,6 @@ export default function TrentsSkull() {
       setBrain("hidden");
       return;
     }
-    // A closed skull would hide the brain.
-    if (skull.base && skull.cap && heights.cap === 0) place(OPEN);
     setBrain("loading");
     try {
       await viewer.show("brain", true);
@@ -583,6 +603,13 @@ export default function TrentsSkull() {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
+      <style jsx global>{`
+        html,
+        body {
+          background: #232528;
+          overscroll-behavior: none;
+        }
+      `}</style>
       <div className={`${styles.page} ${literata.className}`}>
         <header className={styles.header}>
           <h1>Trent&apos;s Big Head</h1>
@@ -613,7 +640,7 @@ export default function TrentsSkull() {
             i
           </button>
           <div id="info" className={styles.info} hidden={!infoOpen}>
-            <p>These are created from real CT scans of my skull and brain, taken on February 22, 2016, when I was 25 years old.</p>
+            <p>Created from real CT scans of my skull and brain, taken on February 22, 2016, when I was 25 years old.</p>
             <p>
               Life size (width × length × height):
               <br />
