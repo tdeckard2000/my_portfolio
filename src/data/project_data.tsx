@@ -376,20 +376,6 @@ export const modelingProjects: Project[] = [
         ]
     },
     {
-        title: '3D Mouse Game 🎮 (Click to Play)',
-        image: 'house_mouse.jpg',
-        imageAdjustments: { objectPosition: "-13px 1px", width: '287px' },
-        description: `In "House Mouse", a game originally created for VR, the player takes the role of a mouse. The game features many 
-        detailed objects, animations, and hidden places to explore. The game could be found on early VR gaming websites and had a short article written 
-        about it. The game still needs some work, but is playable now right here on your browser. Use arrow keys (or W,A,S,D) to move, mouse to steer, and shift to run.
-        • Unity, C#, Sketchup, OnShape`,
-        links: [
-            {name: 'Play Game 🧀', url:'/houseMouseVr'},
-            {name: 'More Images', url: 'https://photos.app.goo.gl/p7um9Ti5WavJzmag7'},
-            {name: 'View Model', url: 'https://app.sketchup.com/share/tc/northAmerica/h6RfmSx0_is?stoken=vkrRZSG_hC_q_7PAq8n2q8AhBVxacDVqlUXlDMR7IwDBKY8ANI_cpib9apZZWrtW&source=web'},
-        ]
-    },
-    {
         title: 'Animatronic Dinosaur',
         image: 'dino_tail.gif',
         imageAdjustments: { objectPosition: "0px 0px", width: '285px' },
@@ -402,13 +388,27 @@ export const modelingProjects: Project[] = [
         ]
     },
     {
-        title: "Trent's Skull",
+        title: 'My Real Skull',
         asterisk: 'Developed with AI',
         image: 'trents_skull.jpg',
         imageAdjustments: { width: '265px' },
         description: `A life-size 3D model of my skull, built from a real CT scan. Used Claude Code to turn my CT scan slices into a printable 3D model. • Claude Code, Claude Duet`,
         links: [
             {name: 'View Skull', url: '/trents-skull'},
+        ]
+    },
+    {
+        title: '3D Mouse Game 🎮 (Click to Play)',
+        image: 'house_mouse.jpg',
+        imageAdjustments: { objectPosition: "-13px 1px", width: '287px' },
+        description: `In "House Mouse", a game originally created for VR, the player takes the role of a mouse. The game features many 
+        detailed objects, animations, and hidden places to explore. The game could be found on early VR gaming websites and had a short article written 
+        about it. The game still needs some work, but is playable now right here on your browser. Use arrow keys (or W,A,S,D) to move, mouse to steer, and shift to run.
+        • Unity, C#, Sketchup, OnShape`,
+        links: [
+            {name: 'Play Game 🧀', url:'/houseMouseVr'},
+            {name: 'More Images', url: 'https://photos.app.goo.gl/p7um9Ti5WavJzmag7'},
+            {name: 'View Model', url: 'https://app.sketchup.com/share/tc/northAmerica/h6RfmSx0_is?stoken=vkrRZSG_hC_q_7PAq8n2q8AhBVxacDVqlUXlDMR7IwDBKY8ANI_cpib9apZZWrtW&source=web'},
         ]
     },
     {

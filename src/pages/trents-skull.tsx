@@ -25,8 +25,7 @@ const VIEWS: Record<Part, { elevation: number; turn: number; distance: number }>
   base: { elevation: 0.85, turn: -0.62, distance: 380 },
   brain: { elevation: 0.5, turn: -0.62, distance: 450 },
 };
-const PARTS: { id: Part; label: string }[] = [
-  { id: "both", label: "Both parts" },
+const PARTS: { id: "cap" | "base"; label: string }[] = [
   { id: "cap", label: "Cap" },
   { id: "base", label: "Base" },
 ];
@@ -580,14 +579,24 @@ export default function TrentsSkull() {
     }
   };
 
-  const choosePart = (id: Part) => {
-    // Choosing the cap or base again hides it, leaving only the brain.
-    if (id === "both" || id !== part) {
+  const openSkull = () => {
+    if (lift !== 0) return;
+    setLift(BRAIN_LIFT);
+    viewerRef.current?.lift(BRAIN_LIFT);
+  };
+
+  const togglePart = (id: "cap" | "base") => {
+    if (part === id) {
+      showPart("brain");
+      if (brain === "hidden" || brain === "failed") showBrain();
+    } else if (part === "both") {
+      showPart(id === "cap" ? "base" : "cap");
+    } else if (part === "brain") {
       showPart(id);
-      return;
+    } else {
+      if (brain === "shown" || brain === "loading") openSkull();
+      showPart("both");
     }
-    showPart("brain");
-    if (brain === "hidden" || brain === "failed") showBrain();
   };
 
   const toggleBrain = () => {
@@ -598,11 +607,7 @@ export default function TrentsSkull() {
       setBrain("hidden");
       return;
     }
-    // A closed skull would hide the brain.
-    if (part === "both" && lift === 0) {
-      setLift(BRAIN_LIFT);
-      viewerRef.current?.lift(BRAIN_LIFT);
-    }
+    if (part === "both") openSkull();
     showBrain();
   };
 
@@ -663,12 +668,20 @@ export default function TrentsSkull() {
                 key={id}
                 type="button"
                 disabled={!ready}
-                aria-pressed={part === id}
-                onClick={() => choosePart(id)}
+                aria-pressed={part === "both" || part === id}
+                onClick={() => togglePart(id)}
               >
                 {label}
               </button>
             ))}
+            <button
+              type="button"
+              disabled={!ready || brain === "loading"}
+              aria-pressed={brain === "shown"}
+              onClick={toggleBrain}
+            >
+              {brain === "failed" ? "Retry brain" : "Brain"}
+            </button>
           </div>
           <label className={styles.lift}>
             {SLIDER_LABELS[part]}
@@ -691,14 +704,6 @@ export default function TrentsSkull() {
             />
           </label>
           <div className={styles.buttons}>
-            <button
-              type="button"
-              disabled={!ready || brain === "loading"}
-              aria-pressed={brain === "shown"}
-              onClick={toggleBrain}
-            >
-              {brain === "failed" ? "Retry brain" : "Brain"}
-            </button>
             <button
               type="button"
               disabled={!ready}
