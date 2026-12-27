@@ -67,7 +67,8 @@ export const webDevelopmentProjects: Project[] = [
         or toggle the LED. The button animates to reflect the live state of the ESP8266 button. See the Electronics section to learn more.
         • Vue.js, Node, Arduino, AWS Amplify`,
         links: [
-            {name: 'Visit Website', url: 'https://websocket-5d15bc66efcd.herokuapp.com/'},
+            {name: 'Visit Website', url: '/socket-tools-original'},
+            {name: 'AI Simulation', url: '/socket-tools'},
             {name: 'GitHub', url: 'https://github.com/tdeckard2000/WebSocket-ESP8266-Vue'},
         ]
     },
@@ -249,7 +250,7 @@ export const electronicProjects: Project[] = [
         Sends light sensor state and button position. Receives LED, buzzer, and data request commands.
         Maintains an active WiFi and WebSocket connection. • Arduino, ESP8266, Vue.js, Heroku`,
         links: [
-            {name: 'Web App', url: 'https://websocket-5d15bc66efcd.herokuapp.com/'},
+            {name: 'Web App', url: '/socket-tools'},
             {name: 'GitHub', url: 'https://github.com/tdeckard2000/WebSocket-ESP8266-Vue'},
             {name: 'Arduino Sketch', url: 'https://github.com/tdeckard2000/WebSocket-ESP8266-Vue/blob/main/ESP8266_Arduino_Sketch/Two_Way_Socket/Two_Way_Socket.ino'},
         ]
