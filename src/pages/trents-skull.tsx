@@ -651,7 +651,7 @@ export default function TrentsSkull() {
             i
           </button>
           <div id="info" className={styles.info} hidden={!infoOpen}>
-            <p>These are real CT scans of my skull and brain, taken on February 22, 2016, when I was 25 years old.</p>
+            <p>These are created from real CT scans of my skull and brain, taken on February 22, 2016, when I was 25 years old.</p>
             <p>
               Life size (width × length × height):
               <br />
