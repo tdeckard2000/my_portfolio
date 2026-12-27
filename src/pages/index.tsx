@@ -16,13 +16,14 @@ export default function Home() {
   const [currentMobileDescription, setCurrentMobileDescription] = useState<null | string>(null);
 
   const onCopy = (value: string) => {
-    const element = ref.current;
-    const notificationCopy = element?.querySelector("#notificationCopy") as HTMLDivElement;
-    notificationCopy?.classList.remove(styles.modalHide);
-    navigator.clipboard.writeText(value);
-    setTimeout(() => {
-      notificationCopy.classList.add(styles.modalHide)
-    }, 1000)
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(value).then(() => {
+      const notificationCopy = ref.current?.querySelector("#notificationCopy");
+      notificationCopy?.classList.remove(styles.modalHide);
+      setTimeout(() => {
+        notificationCopy?.classList.add(styles.modalHide)
+      }, 1000)
+    }).catch(() => { });
   }
 
   const showById = (elementId: string) => {
@@ -224,6 +225,7 @@ export default function Home() {
           content="All about Trent's attempts to make interesting things."
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="format-detection" content="telephone=no, date=no, email=no, address=no" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <main ref={ref} className={styles.allPage}>
@@ -281,7 +283,7 @@ export default function Home() {
                     <div onClick={() => flipBlock('electronics' + index)} id={"electronics" + index} className={styles.blockContainer}>
                       <div className={styles.blockFront}>
                         <div className={styles.blockImageContainer}>
-                          <img className={styles.blockImage} style={project.imageAdjustments} src={project.image} alt="" />
+                          <img className={styles.blockImage} style={project.imageAdjustments} loading="lazy" src={project.image} alt="" />
                         </div>
                         <div className={styles.blockRightColumn}>
                           <div style={{ fontSize: '20px', margin: '20px 0' }}>{project.title}</div>
@@ -315,7 +317,7 @@ export default function Home() {
                   <div onClick={() => flipBlock('modeling' + index)} id={"modeling" + index} className={styles.blockContainer}>
                     <div className={styles.blockFront}>
                       <div className={styles.blockImageContainer}>
-                        <img className={styles.blockImage} style={project.imageAdjustments} src={project.image} alt="" />
+                        <img className={styles.blockImage} style={project.imageAdjustments} loading="lazy" src={project.image} alt="" />
                       </div>
                       <div className={styles.blockRightColumn}>
                         <div style={{ fontSize: '20px', margin: '20px 0' }}>{project.title}</div>
@@ -349,7 +351,7 @@ export default function Home() {
                   <div onClick={() => flipBlock('web' + index)} id={"web" + index} className={styles.blockContainer}>
                     <div className={styles.blockFront}>
                       <div className={styles.blockImageContainer}>
-                        <img className={styles.blockImage} style={project.imageAdjustments} src={project.image} alt="" />
+                        <img className={styles.blockImage} style={project.imageAdjustments} loading="lazy" src={project.image} alt="" />
                       </div>
                       <div className={styles.blockRightColumn}>
                         <div style={{ fontSize: '20px', margin: '20px 0' }}>{project.title}</div>
@@ -383,7 +385,7 @@ export default function Home() {
                   <div onClick={() => flipBlock('video' + index)} id={"video" + index} className={styles.blockContainer}>
                     <div className={styles.blockFront}>
                       <div className={styles.blockImageContainer}>
-                        <img className={styles.blockImage} style={project.imageAdjustments} src={project.image} alt="" />
+                        <img className={styles.blockImage} style={project.imageAdjustments} loading="lazy" src={project.image} alt="" />
                       </div>
                       <div className={styles.blockRightColumn}>
                         <div style={{ fontSize: '20px', margin: '20px 0' }}>{project.title}</div>
@@ -415,12 +417,15 @@ export default function Home() {
               <h1 className={styles.linkHover} style={{ left: '13px', position: 'relative' }} onClick={() => { onCopy("Hi Trent Deckard. Let's set up an interview! ☕️") }}>
                 Trent Deckard
               <img src="icon_copy.svg" className={styles.iconNewWindow} style={{ marginBottom: '6px' }} /></h1>
-              <h3>Full Stack Developer - Columbus, Ohio</h3>
+              <h3>Full Stack Developer</h3>
               <div className={styles.socialLinks}>
                 <h3>Contact</h3>
                 <div className={styles.contactLinks}>
-                  <div className={styles.linkHover} onClick={() => { onCopy("812-360-5563") }}>812-360-5563 <img src="icon_copy.svg" className={styles.iconNewWindow} /></div>
-                  <div className={styles.linkHover} onClick={() => { onCopy("tredeckard@gmail.com") }}>tredeckard@gmail.com <img src="icon_copy.svg" className={styles.iconNewWindow} /></div>
+                  <div className={styles.linkHover}>
+                    <a href="tel:+18123605563" style={{ display: 'inline', left: 0, marginBottom: 0 }}>812-360-5563</a>{' '}
+                    <img onClick={() => { onCopy("812-360-5563") }} src="icon_copy.svg" className={styles.iconNewWindow} style={{ padding: '8px', margin: '-8px', filter: 'brightness(0) invert(1)' }} alt="Copy phone number" />
+                  </div>
+                  <div className={styles.linkHover} onClick={() => { onCopy("tredeckard@gmail.com") }}>tredeckard@gmail.com <img src="icon_copy.svg" className={styles.iconNewWindow} style={{ filter: 'brightness(0) invert(1)' }} alt="Copy email address" /></div>
                 </div>
               </div>
               <div>
