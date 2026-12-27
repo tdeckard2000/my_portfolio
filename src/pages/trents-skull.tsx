@@ -14,7 +14,12 @@ type Viewer = {
   dispose: () => void;
 };
 
-const START_LIFT = 35;
+const START_LIFT = 0;
+const VIEWS: Record<Part, { elevation: number; turn: number; distance: number }> = {
+  both: { elevation: -0.46, turn: -0.35, distance: 470 },
+  cap: { elevation: -0.45, turn: -0.62, distance: 380 },
+  base: { elevation: 0.85, turn: -0.62, distance: 380 },
+};
 const PARTS: { id: Part; label: string }[] = [
   { id: "both", label: "Both parts" },
   { id: "cap", label: "Cap" },
@@ -61,10 +66,6 @@ async function loadModel(name: "cap" | "base", signal: AbortSignal) {
   return response.arrayBuffer();
 }
 
-/*
-  Model file layout: vertex count and triangle count (uint32 each), positions (3 x int16
-  per vertex, 0.005 mm steps, z up), one shade byte per vertex, then 3-byte triangle corners.
-*/
 function buildGeometry(THREE: any, buffer: ArrayBuffer) {
   const bytes = new Uint8Array(buffer);
   const [vertexCount, faceCount] = Array.from(new Uint32Array(buffer, 0, 2));
@@ -96,6 +97,192 @@ function buildGeometry(THREE: any, buffer: ArrayBuffer) {
   geometry.setIndex(new THREE.BufferAttribute(corners, 1));
   geometry.computeVertexNormals();
   return geometry;
+}
+
+// Easter Egg
+const EGG_RADIUS = 13;
+const EGG_HALF_LENGTH = 17;
+const EGG_GRAVITY = 900;
+const EGG_BOUNCE = 0.29;
+const EGG_STAY_SECONDS = 10;
+const EGG_FADE_SECONDS = 1;
+const MAX_EGGS = 30;
+const EGG_COLORS = [0xf6f1e7, 0xb9794f, 0xa9c9c4];
+
+const CELL = 3;
+const GRID = 90;
+
+type HeightMap = { heights: Float32Array; bottom: number };
+type Surface = { map: HeightMap; mesh: any };
+type Egg = { mesh: any; velocity: any; age: number };
+
+// For each spot seen from above, how low the center of an egg can get before it touches.
+function buildHeightMap(geometry: any): HeightMap {
+  const positions: Float32Array = geometry.attributes.position.array;
+  const tops = new Float32Array(GRID * GRID).fill(-Infinity);
+  let bottom = Infinity;
+  for (let i = 0; i < positions.length; i += 3) {
+    const column = Math.round(positions[i] / CELL) + GRID / 2;
+    const row = Math.round(positions[i + 2] / CELL) + GRID / 2;
+    bottom = Math.min(bottom, positions[i + 1]);
+    if (column < 0 || row < 0 || column >= GRID || row >= GRID) continue;
+    const cell = row * GRID + column;
+    tops[cell] = Math.max(tops[cell], positions[i + 1]);
+  }
+
+  const heights = new Float32Array(GRID * GRID).fill(-Infinity);
+  const reach = Math.floor(EGG_RADIUS / CELL);
+  for (let row = reach; row < GRID - reach; row++) {
+    for (let column = reach; column < GRID - reach; column++) {
+      let height = -Infinity;
+      for (let dr = -reach; dr <= reach; dr++) {
+        for (let dc = -reach; dc <= reach; dc++) {
+          const rise = EGG_RADIUS * EGG_RADIUS - (dr * dr + dc * dc) * CELL * CELL;
+          if (rise < 0) continue;
+          height = Math.max(height, tops[(row + dr) * GRID + column + dc] + Math.sqrt(rise));
+        }
+      }
+      heights[row * GRID + column] = height;
+    }
+  }
+  return { heights, bottom };
+}
+
+function heightAt({ heights }: HeightMap, x: number, z: number) {
+  const column = Math.round(x / CELL) + GRID / 2;
+  const row = Math.round(z / CELL) + GRID / 2;
+  if (column < 0 || row < 0 || column >= GRID || row >= GRID) return -Infinity;
+  return heights[row * GRID + column];
+}
+
+function createEggs(THREE: any, scene: any, parts: any[]) {
+  const surfaces: Surface[] = parts.map((mesh) => ({ mesh, map: buildHeightMap(mesh.geometry) }));
+  const eggs: Egg[] = [];
+  const up = new THREE.Vector3(0, 1, 0);
+
+  const geometry = new THREE.SphereGeometry(1, 32, 24);
+  const points = geometry.attributes.position;
+  for (let i = 0; i < points.count; i++) {
+    const y = points.getY(i);
+    const width = EGG_RADIUS * (1 - 0.15 * y);
+    points.setXYZ(i, points.getX(i) * width, y * EGG_HALF_LENGTH, points.getZ(i) * width);
+  }
+  geometry.computeVertexNormals();
+
+  // There is no floor: beside the skull this is -Infinity, so eggs drop out of view.
+  const groundAt = (x: number, y: number, z: number) => {
+    let ground = -Infinity;
+    for (const { mesh, map } of surfaces) {
+      // An egg below a lifted cap is not touching it.
+      if (!mesh.visible || y < map.bottom + mesh.position.y - EGG_RADIUS) continue;
+      ground = Math.max(ground, heightAt(map, x, z) + mesh.position.y);
+    }
+    return ground;
+  };
+
+  const remove = (index: number) => {
+    const [egg] = eggs.splice(index, 1);
+    scene.remove(egg.mesh);
+    egg.mesh.material.dispose();
+  };
+
+  const move = ({ mesh, velocity }: Egg, dt: number) => {
+    const { position, quaternion } = mesh;
+    velocity.y -= EGG_GRAVITY * dt;
+    // Slow sideways travel, more so further out, so eggs stay near the skull and in view.
+    const drag = Math.exp(-(Math.hypot(position.x, position.z) > 95 ? 6 : 1) * dt);
+    velocity.x *= drag;
+    velocity.z *= drag;
+    position.addScaledVector(velocity, dt);
+
+    const ground = groundAt(position.x, position.y, position.z);
+    if (position.y > ground + 0.5) {
+      const speed = velocity.length();
+      const axis = new THREE.Vector3(velocity.z + 60, 0, -velocity.x + 20).normalize();
+      quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axis, Math.min(speed / 60, 4) * dt));
+      return;
+    }
+
+    const nearby = (dx: number, dz: number) =>
+      Math.max(groundAt(position.x + dx, position.y, position.z + dz), position.y - EGG_RADIUS * 2);
+    const slope = (dx: number, dz: number) => nearby(dx, dz) - nearby(-dx, -dz);
+    const normal = new THREE.Vector3(-slope(CELL, 0), CELL * 2, -slope(0, CELL)).normalize();
+    const depth = Math.max(0, (ground - position.y) * normal.y);
+    position.addScaledVector(normal, Math.min(depth, 5));
+
+    const impact = velocity.dot(normal);
+    if (impact < 0) velocity.addScaledVector(normal, -impact * (impact < -60 ? 1 + EGG_BOUNCE : 1));
+    velocity.multiplyScalar(Math.exp(-0.5 * dt));
+
+    // Roll with the ground, and tip over onto one side.
+    const speed = velocity.length();
+    if (speed > 1) {
+      const axis = new THREE.Vector3().crossVectors(normal, velocity).normalize();
+      quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axis, (speed / EGG_RADIUS) * dt));
+    }
+    const long = up.clone().applyQuaternion(quaternion);
+    const flat = long.clone().addScaledVector(normal, -long.dot(normal));
+    if (flat.lengthSq() > 0.001) {
+      const tip = new THREE.Quaternion().setFromUnitVectors(long, flat.normalize());
+      quaternion.premultiply(new THREE.Quaternion().slerp(tip, Math.min(1, dt * 7)));
+    }
+  };
+
+  const separate = () => {
+    for (let i = 0; i < eggs.length; i++) {
+      for (let j = i + 1; j < eggs.length; j++) {
+        const a = eggs[i];
+        const b = eggs[j];
+        const gap = b.mesh.position.clone().sub(a.mesh.position);
+        const distance = gap.length();
+        if (distance >= EGG_RADIUS * 2 || distance === 0) continue;
+        gap.divideScalar(distance);
+        a.mesh.position.addScaledVector(gap, (distance - EGG_RADIUS * 2) / 2);
+        b.mesh.position.addScaledVector(gap, (EGG_RADIUS * 2 - distance) / 2);
+        const closing = b.velocity.clone().sub(a.velocity).dot(gap);
+        if (closing >= 0) continue;
+        a.velocity.addScaledVector(gap, closing * 0.7);
+        b.velocity.addScaledVector(gap, -closing * 0.7);
+      }
+    }
+  };
+
+  return {
+    drop: () => {
+      if (eggs.length >= MAX_EGGS) remove(0);
+      const material = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(EGG_COLORS[Math.floor(Math.random() * EGG_COLORS.length)]).convertSRGBToLinear(),
+        roughness: 0.5,
+        transparent: true,
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      const angle = Math.random() * Math.PI * 2;
+      const spread = Math.sqrt(Math.random()) * 45;
+      mesh.position.set(Math.cos(angle) * spread, 260, Math.sin(angle) * spread);
+      mesh.quaternion.setFromEuler(new THREE.Euler(Math.random() * 6, 0, Math.random() * 6));
+      scene.add(mesh);
+      eggs.push({ mesh, velocity: new THREE.Vector3(0, -120, 0), age: 0 });
+    },
+    update: (seconds: number) => {
+      if (!eggs.length) return;
+      const elapsed = Math.min(seconds, 0.1);
+      const steps = Math.ceil(elapsed / 0.008);
+      for (let step = 0; step < steps; step++) {
+        eggs.forEach((egg) => move(egg, elapsed / steps));
+        separate();
+      }
+      for (let i = eggs.length - 1; i >= 0; i--) {
+        const egg = eggs[i];
+        egg.age += seconds;
+        egg.mesh.material.opacity = Math.min(1, 1 - (egg.age - EGG_STAY_SECONDS) / EGG_FADE_SECONDS);
+        if (egg.age >= EGG_STAY_SECONDS + EGG_FADE_SECONDS || egg.mesh.position.y < -1500) remove(i);
+      }
+    },
+    dispose: () => {
+      while (eggs.length) remove(0);
+      geometry.dispose();
+    },
+  };
 }
 
 function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: ArrayBuffer): Viewer {
@@ -145,9 +332,8 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
   };
   const reset = () => {
     const aspect = canvas.clientWidth / Math.max(canvas.clientHeight, 1);
-    const distance = (part === "both" ? 470 : 380) * Math.max(1, 1.05 / aspect);
-    const elevation = part === "base" ? 0.85 : part === "cap" ? -0.45 : 0.2;
-    const turn = -0.62;
+    const { elevation, turn } = VIEWS[part];
+    const distance = VIEWS[part].distance * Math.max(1, 1.05 / aspect);
     controls.target.set(0, middle(), 0);
     camera.position.set(
       distance * Math.cos(elevation) * Math.sin(turn),
@@ -179,6 +365,42 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
     camera.position.setFromSpherical(view).add(controls.target);
   });
 
+  // Easter egg: the space bar, or a double tap on a touch screen, drops an egg.
+  const eggs = createEggs(THREE, scene, [cap, base]);
+  let tabbing = false;
+  const onPointer = () => { tabbing = false; };
+  const onSpace = (event: KeyboardEvent) => {
+    if (event.key === "Tab") tabbing = true;
+    if (event.code !== "Space" || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (tabbing && event.target instanceof HTMLButtonElement) return;
+    event.preventDefault();
+    if (event.type === "keydown" && !event.repeat) eggs.drop();
+  };
+  window.addEventListener("keydown", onSpace);
+  window.addEventListener("keyup", onSpace);
+  window.addEventListener("pointerdown", onPointer, true);
+
+  let taps = 0;
+  let lastTap = 0;
+  let press: { id: number; x: number; y: number; time: number } | null = null;
+  canvas.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch") return;
+    // A second finger means a pinch, not a tap.
+    if (!event.isPrimary) { press = null; taps = 0; return; }
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+  });
+  canvas.addEventListener("pointerup", (event) => {
+    if (!press || event.pointerId !== press.id) return;
+    const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y);
+    const isTap = moved < 14 && event.timeStamp - press.time < 300;
+    press = null;
+    if (!isTap) { taps = 0; return; }
+    taps = event.timeStamp - lastTap < 450 ? taps + 1 : 1;
+    lastTap = event.timeStamp;
+    if (taps === 2) { taps = 0; eggs.drop(); }
+  });
+  canvas.addEventListener("pointercancel", () => { press = null; taps = 0; });
+
   let sized = false;
   const resize = () => {
     const width = holder.clientWidth;
@@ -196,7 +418,10 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
   observer.observe(holder);
   resize();
 
-  renderer.setAnimationLoop(() => {
+  let lastFrame = 0;
+  renderer.setAnimationLoop((time: number) => {
+    eggs.update(lastFrame ? (time - lastFrame) / 1000 : 0);
+    lastFrame = time;
     controls.update();
     renderer.render(scene, camera);
   });
@@ -209,6 +434,10 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
     dispose: () => {
       renderer.setAnimationLoop(null);
       observer.disconnect();
+      window.removeEventListener("keydown", onSpace);
+      window.removeEventListener("keyup", onSpace);
+      window.removeEventListener("pointerdown", onPointer, true);
+      eggs.dispose();
       controls.dispose();
       cap.geometry.dispose();
       base.geometry.dispose();
@@ -262,7 +491,13 @@ export default function TrentsSkull() {
       <div className={`${styles.page} ${literata.className}`}>
         <header className={styles.header}>
           <h1>Trent&apos;s Big Head</h1>
-          <p>Life size: 149 × 189 × 151 mm. Drag to turn, scroll or pinch to zoom.</p>
+          <p>
+            Life size: 149 × 189 × 151 mm. Drag to turn, scroll or pinch to zoom.
+            <span className={styles.eggHint}>
+              <span className={styles.keyboardOnly}>Space: egg</span>
+              <span className={styles.touchOnly}>Double tap: egg</span>
+            </span>
+          </p>
         </header>
         <div ref={holderRef} className={styles.viewer}>
           {!ready && (

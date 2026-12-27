@@ -1,7 +1,7 @@
 .page {
   --bone: #ecdfc4;
   --ink: #f7ecdc;
-  background: #3a1016;
+  background: #232528;
   color: var(--ink);
   color-scheme: dark;
   display: flex;
@@ -35,8 +35,27 @@
 }
 
 .header p {
-  color: #dcbfae;
+  color: #c9c6bf;
   margin: 0;
+}
+
+.eggHint {
+  display: block;
+  opacity: 0.65;
+}
+
+.touchOnly {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .keyboardOnly {
+    display: none;
+  }
+
+  .touchOnly {
+    display: inline;
+  }
 }
 
 .viewer {
@@ -72,7 +91,7 @@
 
 .controls {
   align-items: center;
-  background: #260a0f;
+  background: #151618;
   display: flex;
   flex-wrap: wrap;
   gap: 12px 24px;
@@ -87,7 +106,7 @@
 
 .controls button {
   background: none;
-  border: 1px solid #7c4a4a;
+  border: 1px solid #6b6e74;
   border-radius: 6px;
   color: var(--ink);
   cursor: pointer;
@@ -99,7 +118,7 @@
 .controls button[aria-pressed="true"] {
   background: var(--bone);
   border-color: var(--bone);
-  color: #2a0c10;
+  color: #1b1c1e;
 }
 
 .controls button:disabled {

@@ -24,6 +24,18 @@ export const webDevelopmentProjects: Project[] = [
         ]
     },
     {
+        title: 'PS1 T-Rex Tech Demo',
+        asterisk: 'Developed with AI',
+        image: 'ps1_trex.jpg',
+        imageAdjustments: { width: '265px' },
+        description: `A rough recreation of the original PlayStation T-Rex demo from 1994. Make the T-Rex walk, turn, and roar
+        right in your browser. • Codex, JavaScript, Three.js`,
+        links: [
+            {name: 'Play Demo', url: 'https://tdeckard2000.github.io/PS1-T-Rex-Tech-Demo/'},
+            {name: 'GitHub', url: 'https://github.com/tdeckard2000/PS1-T-Rex-Tech-Demo'},
+        ]
+    },
+    {
         title: "OCCRRA - Ohio Child Care Resource & Referral Association",
         image: 'OCCRRA.jpg',
         imageAdjustments: { objectPosition: "-1px 3px", width: '372px' },
@@ -385,6 +397,16 @@ export const modelingProjects: Project[] = [
             {name: 'More Images', url: 'https://photos.app.goo.gl/6fRnX9FFVf4ua7B8A'},
             {name: 'View Assembled Model', url: 'https://cad.onshape.com/documents/756eb34697a8926a1aceca8f/w/3900260f14349326b5bdd855/e/5020d39ec5eeccbf33ab53ea?renderMode=0&uiState=63f6fcdb1734342db4cffd48'},
             {name: 'View Articulating Legs', url: 'https://cad.onshape.com/documents/756eb34697a8926a1aceca8f/w/3900260f14349326b5bdd855/e/9c724dba115c5a749381616d?renderMode=0&uiState=63f6fcf71734342db4cffd4f'},
+        ]
+    },
+    {
+        title: "Trent's Skull",
+        asterisk: 'Developed with AI',
+        image: 'trents_skull.jpg',
+        imageAdjustments: { width: '265px' },
+        description: `A life-size 3D model of my skull, built from a real CT scan. Used Claude Code to turn my CT scan slices into a printable 3D model. • Claude Code, Claude Duet`,
+        links: [
+            {name: 'View Skull', url: '/trents-skull'},
         ]
     },
     {
