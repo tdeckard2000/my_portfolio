@@ -625,7 +625,7 @@ export default function TrentsSkull() {
         <header className={styles.header}>
           <h1>Trent&apos;s Big Head</h1>
           <p>
-            Life size: 149 × 189 × 151 mm. Drag to turn, scroll or pinch to zoom.
+            Drag to turn, scroll or pinch to zoom.
             <span className={styles.eggHint}>
               <span className={styles.keyboardOnly}>Space: egg</span>
               <span className={styles.touchOnly}>Double tap: egg</span>
