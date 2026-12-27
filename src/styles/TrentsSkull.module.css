@@ -120,13 +120,20 @@
   background: rgb(0 0 0 / 86%);
   border: 1px solid rgb(255 255 255 / 42%);
   bottom: 54px;
-  margin: 0;
   max-width: calc(100% - 24px);
   padding: 12px 15px;
   position: absolute;
   right: 12px;
-  width: 280px;
+  width: 290px;
   z-index: 1;
+}
+
+.info p {
+  margin: 0;
+}
+
+.info p + p {
+  margin-top: 10px;
 }
 
 .controls {
