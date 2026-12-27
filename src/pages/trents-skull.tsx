@@ -5,26 +5,37 @@ import styles from "@/styles/TrentsSkull.module.css";
 
 const literata = Literata({ subsets: ["latin"], weight: ["400", "600"] });
 
-type Part = "both" | "cap" | "base";
+type Part = "both" | "cap" | "base" | "brain";
 type Viewer = {
   show: (part: Part) => void;
+  shownPart: () => Part;
   lift: (amount: number) => void;
+  separateBrain: (amount: number) => void;
   spin: (on: boolean) => void;
+  showBrain: (on: boolean) => Promise<void>;
   reset: () => void;
   dispose: () => void;
 };
 
 const START_LIFT = 0;
+const BRAIN_LIFT = 100;
 const VIEWS: Record<Part, { elevation: number; turn: number; distance: number }> = {
   both: { elevation: -0.46, turn: -0.35, distance: 470 },
   cap: { elevation: -0.45, turn: -0.62, distance: 380 },
   base: { elevation: 0.85, turn: -0.62, distance: 380 },
+  brain: { elevation: 0.5, turn: -0.62, distance: 450 },
 };
 const PARTS: { id: Part; label: string }[] = [
   { id: "both", label: "Both parts" },
   { id: "cap", label: "Cap" },
   { id: "base", label: "Base" },
 ];
+const SLIDER_LABELS: Record<Part, string> = {
+  both: "Lift cap",
+  cap: "Lower brain",
+  base: "Lift brain",
+  brain: "Lift brain",
+};
 
 // three.js r128, pinned by hash so a changed file is refused. Order matters.
 const LIBRARIES = [
@@ -60,7 +71,7 @@ function loadLibraries() {
   return librariesLoading;
 }
 
-async function loadModel(name: "cap" | "base", signal: AbortSignal) {
+async function loadModel(name: "cap" | "base" | "brain", signal?: AbortSignal) {
   const response = await fetch(`/models/trents-skull/${name}.bin`, { signal });
   if (!response.ok) throw new Error(`Could not load ${name}: ${response.status}`);
   return response.arrayBuffer();
@@ -155,8 +166,8 @@ function heightAt({ heights }: HeightMap, x: number, z: number) {
   return heights[row * GRID + column];
 }
 
-function createEggs(THREE: any, scene: any, parts: any[]) {
-  const surfaces: Surface[] = parts.map((mesh) => ({ mesh, map: buildHeightMap(mesh.geometry) }));
+function createEggs(THREE: any, scene: any) {
+  const surfaces: Surface[] = [];
   const eggs: Egg[] = [];
   const up = new THREE.Vector3(0, 1, 0);
 
@@ -248,6 +259,7 @@ function createEggs(THREE: any, scene: any, parts: any[]) {
   };
 
   return {
+    landOn: (mesh: any) => { surfaces.push({ mesh, map: buildHeightMap(mesh.geometry) }); },
     drop: () => {
       if (eggs.length >= MAX_EGGS) remove(0);
       const material = new THREE.MeshStandardMaterial({
@@ -322,18 +334,38 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
   const base = new THREE.Mesh(buildGeometry(THREE, baseData), material);
   scene.add(cap, base);
 
+  const brainMaterial = material.clone();
+  brainMaterial.color = new THREE.Color(0xd3b1ae).convertSRGBToLinear();
+  let brain: any = null;
+  let disposed = false;
+
   let part: Part = "both";
   let liftAmount = START_LIFT;
 
-  const middle = () => (part === "cap" ? 26 : part === "base" ? -49 : liftAmount * 0.45);
+  let brainGap = 0;
+  let brainOnly = false;
+
+  // The brain reaches well past a single part, so those views need more room.
+  const withBrain = () => (part === "cap" || part === "base") && Boolean(brain?.visible);
+  const middle = () => {
+    if (part === "both") return liftAmount * 0.45;
+    if (part === "brain") return 2;
+    if (part === "cap") return withBrain() ? 8 - brainGap * 0.45 : 26;
+    return withBrain() ? -5 + brainGap * 0.45 : -49;
+  };
+  const viewDistance = () => VIEWS[part].distance + (withBrain() ? (part === "base" ? 130 : 70) : 0);
   const applyLift = () => {
     cap.position.y = part === "both" ? liftAmount * 0.9 : 0;
     controls.target.y = middle();
+    if (!brain) return;
+    // With both parts showing, this looks centered in the gap between them.
+    if (part === "both") brain.position.y = liftAmount * 0.31;
+    else brain.position.y = brainGap * (part === "base" ? 0.9 : part === "cap" ? -0.9 : 0);
   };
   const reset = () => {
     const aspect = canvas.clientWidth / Math.max(canvas.clientHeight, 1);
     const { elevation, turn } = VIEWS[part];
-    const distance = VIEWS[part].distance * Math.max(1, 1.05 / aspect);
+    const distance = viewDistance() * Math.max(1, 1.05 / aspect);
     controls.target.set(0, middle(), 0);
     camera.position.set(
       distance * Math.cos(elevation) * Math.sin(turn),
@@ -342,12 +374,28 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
     );
     controls.update();
   };
-  const show = (next: Part) => {
+  const setPart = (next: Part) => {
     part = next;
-    cap.visible = part !== "base";
-    base.visible = part !== "cap";
+    cap.visible = part === "both" || part === "cap";
+    base.visible = part === "both" || part === "base";
     applyLift();
-    reset();
+  };
+  // Make a change without losing the angle or zoom the visitor chose.
+  const keepAngle = (change: () => void) => {
+    const offset = camera.position.clone().sub(controls.target);
+    const oldDistance = viewDistance();
+    change();
+    camera.position.copy(controls.target).addScaledVector(offset, viewDistance() / oldDistance);
+  };
+  const show = (next: Part) => {
+    brainOnly = next === "brain";
+    if (!brainOnly) {
+      setPart(next);
+      reset();
+    } else if (brain?.visible) {
+      keepAngle(() => setPart("brain"));
+    }
+    // Otherwise the skull stays until the brain has loaded, so the view is never empty.
   };
 
   canvas.addEventListener("keydown", (event) => {
@@ -366,7 +414,9 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
   });
 
   // Easter egg: the space bar, or a double tap on a touch screen, drops an egg.
-  const eggs = createEggs(THREE, scene, [cap, base]);
+  const eggs = createEggs(THREE, scene);
+  eggs.landOn(cap);
+  eggs.landOn(base);
   let tabbing = false;
   const onPointer = () => { tabbing = false; };
   const onSpace = (event: KeyboardEvent) => {
@@ -428,10 +478,31 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
 
   return {
     show,
+    shownPart: () => part,
     lift: (amount) => { liftAmount = amount; applyLift(); },
+    separateBrain: (amount) => { brainGap = amount; applyLift(); },
     spin: (on) => { controls.autoRotate = on; },
+    showBrain: async (on) => {
+      if (on && !brain) {
+        const data = await loadModel("brain").catch((error) => {
+          brainOnly = false;
+          throw error;
+        });
+        if (disposed) return;
+        brain = new THREE.Mesh(buildGeometry(THREE, data), brainMaterial);
+        brain.visible = false;
+        scene.add(brain);
+        eggs.landOn(brain);
+      }
+      if (!brain || brain.visible === on) return;
+      keepAngle(() => {
+        brain.visible = on;
+        setPart(on && brainOnly ? "brain" : part);
+      });
+    },
     reset,
     dispose: () => {
+      disposed = true;
       renderer.setAnimationLoop(null);
       observer.disconnect();
       window.removeEventListener("keydown", onSpace);
@@ -441,7 +512,9 @@ function createViewer(holder: HTMLElement, capData: ArrayBuffer, baseData: Array
       controls.dispose();
       cap.geometry.dispose();
       base.geometry.dispose();
+      brain?.geometry.dispose();
       material.dispose();
+      brainMaterial.dispose();
       renderer.dispose();
       canvas.remove();
     },
@@ -454,7 +527,10 @@ export default function TrentsSkull() {
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
   const [part, setPart] = useState<Part>("both");
   const [lift, setLift] = useState(START_LIFT);
+  const [brainGap, setBrainGap] = useState(0);
   const [spinning, setSpinning] = useState(false);
+  const [brain, setBrain] = useState<"hidden" | "loading" | "shown" | "failed">("hidden");
+  const [infoOpen, setInfoOpen] = useState(false);
 
   useEffect(() => {
     const abort = new AbortController();
@@ -477,6 +553,58 @@ export default function TrentsSkull() {
       viewerRef.current = null;
     };
   }, []);
+
+  useEffect(() => {
+    if (!infoOpen) return;
+    const onEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setInfoOpen(false); };
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [infoOpen]);
+
+  const showPart = (id: Part) => {
+    setPart(id);
+    viewerRef.current?.show(id);
+  };
+
+  const showBrain = async () => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    setBrain("loading");
+    try {
+      await viewer.showBrain(true);
+      setBrain("shown");
+    } catch (error) {
+      console.error(error);
+      setBrain("failed");
+      setPart(viewer.shownPart());
+    }
+  };
+
+  const choosePart = (id: Part) => {
+    // Choosing the cap or base again hides it, leaving only the brain.
+    if (id === "both" || id !== part) {
+      showPart(id);
+      return;
+    }
+    showPart("brain");
+    if (brain === "hidden" || brain === "failed") showBrain();
+  };
+
+  const toggleBrain = () => {
+    if (brain === "shown") {
+      // Never leave the view empty.
+      if (part === "brain") showPart("both");
+      viewerRef.current?.showBrain(false);
+      setBrain("hidden");
+      return;
+    }
+    // A closed skull would hide the brain.
+    if (part === "both" && lift === 0) {
+      setLift(BRAIN_LIFT);
+      viewerRef.current?.lift(BRAIN_LIFT);
+    }
+    showBrain();
+  };
 
   const ready = status === "ready";
 
@@ -507,6 +635,19 @@ export default function TrentsSkull() {
                 : "The 3D model could not be shown. Reload the page, or try another browser."}
             </div>
           )}
+          <button
+            type="button"
+            className={styles.infoButton}
+            aria-label="About this model"
+            aria-expanded={infoOpen}
+            aria-controls="info"
+            onClick={() => setInfoOpen(!infoOpen)}
+          >
+            i
+          </button>
+          <p id="info" className={styles.info} hidden={!infoOpen}>
+            These are real CT scans of my skull and brain, taken on February 22, 2016, when I was 25 years old.
+          </p>
         </div>
         <div className={styles.controls}>
           <div className={styles.buttons} role="group" aria-label="Parts shown">
@@ -516,28 +657,41 @@ export default function TrentsSkull() {
                 type="button"
                 disabled={!ready}
                 aria-pressed={part === id}
-                onClick={() => { setPart(id); viewerRef.current?.show(id); }}
+                onClick={() => choosePart(id)}
               >
                 {label}
               </button>
             ))}
           </div>
           <label className={styles.lift}>
-            Lift cap
+            {SLIDER_LABELS[part]}
             <input
               type="range"
               min="0"
               max="100"
-              value={lift}
-              disabled={!ready || part !== "both"}
+              value={part === "both" ? lift : brainGap}
+              disabled={!ready || part === "brain" || (part !== "both" && brain !== "shown")}
               onChange={(event) => {
                 const amount = Number(event.target.value);
-                setLift(amount);
-                viewerRef.current?.lift(amount);
+                if (part === "both") {
+                  setLift(amount);
+                  viewerRef.current?.lift(amount);
+                } else {
+                  setBrainGap(amount);
+                  viewerRef.current?.separateBrain(amount);
+                }
               }}
             />
           </label>
           <div className={styles.buttons}>
+            <button
+              type="button"
+              disabled={!ready || brain === "loading"}
+              aria-pressed={brain === "shown"}
+              onClick={toggleBrain}
+            >
+              {brain === "failed" ? "Retry brain" : "Brain"}
+            </button>
             <button
               type="button"
               disabled={!ready}

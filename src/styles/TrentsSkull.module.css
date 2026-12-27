@@ -89,6 +89,46 @@
   text-align: center;
 }
 
+.infoButton {
+  background: rgb(0 0 0 / 58%);
+  border: 1px solid rgb(255 255 255 / 54%);
+  border-radius: 50%;
+  bottom: 12px;
+  color: rgb(255 255 255 / 88%);
+  cursor: pointer;
+  font: italic 600 17px/1 Georgia, serif;
+  height: 32px;
+  padding: 0;
+  position: absolute;
+  right: 12px;
+  width: 32px;
+  z-index: 1;
+}
+
+/* A larger area to tap than the circle itself. */
+.infoButton::after {
+  content: "";
+  inset: -7px;
+  position: absolute;
+}
+
+.infoButton:hover {
+  background: rgb(0 0 0 / 86%);
+}
+
+.info {
+  background: rgb(0 0 0 / 86%);
+  border: 1px solid rgb(255 255 255 / 42%);
+  bottom: 54px;
+  margin: 0;
+  max-width: calc(100% - 24px);
+  padding: 12px 15px;
+  position: absolute;
+  right: 12px;
+  width: 280px;
+  z-index: 1;
+}
+
 .controls {
   align-items: center;
   background: #151618;
