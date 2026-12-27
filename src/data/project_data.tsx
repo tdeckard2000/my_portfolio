@@ -36,10 +36,10 @@ export const webDevelopmentProjects: Project[] = [
         ]
     },
     {
-        title: "OCCRRA - Ohio Child Care Resource & Referral Association",
+        title: "OCCRRA",
         image: 'OCCRRA.jpg',
         imageAdjustments: { objectPosition: "-1px 3px", width: '372px' },
-        description: `OCCRRA is a non profit organization based in Ohio. I worked primarily on the Ohio Professional Registry (OPR).
+        description: `Ohio Child Care Resource & Referral Association is a nonprofit organization based in Ohio. I worked primarily on the Ohio Professional Registry (OPR).
         The OPR is a state-wide system used by all early childhood educations for tracking and managing professional development. 
         • React, SQL, JavaScript, AWS`,
         links: [
@@ -255,24 +255,6 @@ export const electronicProjects: Project[] = [
         ]
     },
     {
-        title: 'NextCentury Hardware & Software Testing',
-        image: 'testing_keithleys.jpg',
-        imageAdjustments: { objectPosition: "0px -17px", width: '266px' },
-        description: `I developed hundreds of hardware and software testing procedures and authored dozens of wikis and 
-        starter guides. I used a wide range of advanced tools including accelerated UV chamber, plasma wand, 
-        temperature chamber, Keithley multimeter, weather chamber, Saleae logic analyzer, RF chamber, RF scanner and vacuum chamber. I tested products 
-        through the development lifecycle, ensuring no bugs or defects made it to mass production. Products were not released without my go-ahead.`,
-        pageLink: ''
-    },
-    {
-        title: 'NextCentury Technical Support',
-        image: 'tech_support.jpg',
-        imageAdjustments: { objectPosition: "0px -6px", width: '266px' },
-        description: `I was first hired on to NextCentury as a technical support member. I helped customers troubleshoot advanced technical issues with 
-        products and integration. I assisted via phone and on site, traveling around the United States and Canada.`,
-        pageLink: ''
-    },
-    {
         title: "Rex 'Battle Bot' R/C",
         image: 'rex.GIF',
         imageAdjustments: { objectPosition: "-52px -27px", width: '400px' },
@@ -300,6 +282,24 @@ export const electronicProjects: Project[] = [
         ]
     },
     {
+        title: 'NextCentury Hardware & Software Testing',
+        image: 'testing_keithleys.jpg',
+        imageAdjustments: { objectPosition: "0px -17px", width: '266px' },
+        description: `I developed hundreds of hardware and software testing procedures and authored dozens of wikis and 
+        starter guides. I used a wide range of advanced tools including accelerated UV chamber, plasma wand, 
+        temperature chamber, Keithley multimeter, weather chamber, Saleae logic analyzer, RF chamber, RF scanner and vacuum chamber. I tested products 
+        through the development lifecycle, ensuring no bugs or defects made it to mass production. Products were not released without my go-ahead.`,
+        pageLink: ''
+    },
+    {
+        title: 'NextCentury Technical Support',
+        image: 'tech_support.jpg',
+        imageAdjustments: { objectPosition: "0px -6px", width: '266px' },
+        description: `I was first hired on to NextCentury as a technical support member. I helped customers troubleshoot advanced technical issues with 
+        products and integration. I assisted via phone and on site, traveling around the United States and Canada.`,
+        pageLink: ''
+    },
+    {
         title: 'Cat Fan Deterrent',
         image: 'https://raw.githubusercontent.com/tdeckard2000/cat_fan_deterrent/main/Images/7.jpg',
         imageAdjustments: { objectPosition: "0px -39px", width: '265px' },
@@ -325,27 +325,28 @@ export const electronicProjects: Project[] = [
         image: 'pts_solder.jpg',
         imageAdjustments: { objectPosition: "-3px -8px", width: '271px' },
         description: `For two years, I diagnosed and repaired smartphone PCBs using thermal imaging camera, microscope, hot air
-        rework station, and soldering iron. I kept detailed records of all repairs. Note: Image is from PTS promotional video.`,
+        rework station, and soldering iron. I also spent a year repairing Lexmark laser printers. I kept detailed records of all
+        repairs.`,
         pageLink: ''
     },
-    {
-        title: 'PTS Electronics Laser Printer Repair',
-        image: 'pts_printer.jpg',
-        imageAdjustments: { objectPosition: "0px -25px", width: '267px' },
-        description: `For one year, I diagnosed and repaired Lexmark laserjet printers. I kept detailed records of all repairs. Note: 
-        Image is from PTS promotional video.`,
-        pageLink: ''
-    },
-    {
-        title: 'Tinkering Tendencies',
-        image: 'trent_car_part.jpeg',
-        imageAdjustments: { objectPosition: "1px -11px", width: '265px'},
-        description: `I have always loved taking things apart to see how they tick. From the age of 10 I was pulling apart old 
-        portable televisions, radios, phones, everything. This curiosity continues today. I do a little bit of everything, from 
-        general car repair to electronics repair and 'handyman' tasks. Largely stemming from my eagerness to learn and grow, 
-        I pride myself in being able to figure out just about anything I put my mind to.`,
-        pageLink: ''
-    },
+    // {
+    //     title: 'PTS Electronics Laser Printer Repair',
+    //     image: 'pts_printer.jpg',
+    //     imageAdjustments: { objectPosition: "0px -25px", width: '267px' },
+    //     description: `For one year, I diagnosed and repaired Lexmark laserjet printers. I kept detailed records of all repairs. Note: 
+    //     Image is from PTS promotional video.`,
+    //     pageLink: ''
+    // },
+    // {
+    //     title: 'Tinkering Tendencies',
+    //     image: 'trent_car_part.jpeg',
+    //     imageAdjustments: { objectPosition: "1px -11px", width: '265px'},
+    //     description: `I have always loved taking things apart to see how they tick. From the age of 10 I was pulling apart old 
+    //     portable televisions, radios, phones, everything. This curiosity continues today. I do a little bit of everything, from 
+    //     general car repair to electronics repair and 'handyman' tasks. Largely stemming from my eagerness to learn and grow, 
+    //     I pride myself in being able to figure out just about anything I put my mind to.`,
+    //     pageLink: ''
+    // },
 ]
 
 export const modelingProjects: Project[] = [
