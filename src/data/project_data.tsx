@@ -382,7 +382,7 @@ export const modelingProjects: Project[] = [
         description: `Being a big fan of Stan Winston studios' work, I have had a long time interest in animatronics. 
         This is my first attempt at an animatronic Compy dinosaur. The design uses a cable driven system popularized by Richard Landon. The flexible skin was 3D printed using TPU on a stock Ender 3 Pro. • OnShape`,
         links: [
-            {name: 'More Images', url: 'https://photos.app.goo.gl/6fRnX9FFVf4ua7B8A'},
+            {name: 'Images & Videos', url: 'https://photos.app.goo.gl/6fRnX9FFVf4ua7B8A'},
             {name: 'View Assembled Model', url: 'https://cad.onshape.com/documents/756eb34697a8926a1aceca8f/w/3900260f14349326b5bdd855/e/5020d39ec5eeccbf33ab53ea?renderMode=0&uiState=63f6fcdb1734342db4cffd48'},
             {name: 'View Articulating Legs', url: 'https://cad.onshape.com/documents/756eb34697a8926a1aceca8f/w/3900260f14349326b5bdd855/e/9c724dba115c5a749381616d?renderMode=0&uiState=63f6fcf71734342db4cffd4f'},
         ]
@@ -395,6 +395,7 @@ export const modelingProjects: Project[] = [
         description: `A life-size 3D model of my skull, built from a real CT scan. Used Claude Code to turn my CT scan slices into a printable 3D model. • Claude Code, Claude Duet`,
         links: [
             {name: 'View Skull', url: '/trents-skull'},
+            {name: 'Images & Videos', url: 'https://photos.app.goo.gl/LT6tgmiD2r3dm9vb7'},
         ]
     },
     {
