@@ -394,7 +394,7 @@ export const modelingProjects: Project[] = [
         imageAdjustments: { width: '265px' },
         description: `A life-size 3D model of my skull, built from a real CT scan. Used Claude Code to turn my CT scan slices into a printable 3D model. • Claude Code, Claude Duet`,
         links: [
-            {name: 'View Skull', url: '/trents-skull'},
+            {name: '3D Viewer', url: '/trents-skull'},
             {name: 'Images & Videos', url: 'https://photos.app.goo.gl/LT6tgmiD2r3dm9vb7'},
         ]
     },
